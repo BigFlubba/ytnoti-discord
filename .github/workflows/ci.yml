@@ -17,7 +17,9 @@ concurrency:
 
 jobs:
   tests:
-    name: Python tests (Python ${{ matrix.python-version }})
+    # Stable check context (no version interpolation) so the branch-protection
+    # required checks don't need editing when the Python matrix changes.
+    name: Python tests
     runs-on: ubuntu-latest
     permissions:
       contents: read
