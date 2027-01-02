@@ -17,22 +17,23 @@ concurrency:
 
 jobs:
   tests:
-    name: Python tests (Python ${{ matrix.python-version }})
+    # Stable check context: no matrix, so GitHub reports exactly "Python tests".
+    # (A matrix appends its value to the job name, e.g. "Python tests (3.12)",
+    # which would force a ruleset edit on every Python version change.)
+    # Both versions are tested sequentially below; changing the version list
+    # never changes the required-check context.
+    name: Python tests
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version: ['3.12', '3.13']
     steps:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Set up Python
+      - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python-version }}
+          python-version: '3.12'
           cache: pip
           cache-dependency-path: requirements.txt
 
@@ -45,6 +46,24 @@ jobs:
         run: python -m compileall -q ytnoti_discord tests
 
       - name: Run test suite
+        run: python -m pytest -q
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies (3.13)
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pytest
+
+      - name: Compile Python modules (3.13)
+        run: python -m compileall -q ytnoti_discord tests
+
+      - name: Run test suite (3.13)
         run: python -m pytest -q
 
   container:
